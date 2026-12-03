@@ -5,6 +5,10 @@ description = "PRECISION INDUSTRY — laboratoire d'essai et de tarage des soupa
 authors = ["PRECISION INDUSTRY"]
 edition = "2021"
 
+[lib]
+name = "precision_industry_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

@@ -33,7 +33,7 @@ const MENU = [
   { cle: 'carte-controle', label: 'Cartes de contrôle', groupe: 'Qualité' },
   { cle: 'reclamation', label: 'Réclamations / NC', groupe: 'Qualité' },
   { cle: 'doc-qualite', label: 'Autres documents qualité', groupe: 'Qualité' },
-  { cle: 'admin', label: 'Administration', adminOnly: true }
+  { cle: 'admin', label: 'Administration', adminOnly: true, groupe: 'Administration' }
 ];
 
 const app = document.getElementById('app');
@@ -80,21 +80,41 @@ function ecranConnexion() {
 function ecranPrincipal() {
   app.innerHTML = '';
   const p = parametresLabo();
+  const btnMenu = h('button', { class: 'btn-menu no-print', title: 'Ouvrir / fermer le menu', 'aria-label': 'Menu' }, '☰');
   const entete = h('header', { class: 'app-header' },
+    btnMenu,
     p.logoData ? h('img', { class: 'logo', src: p.logoData }) : null,
     h('div', { class: 'marque' }, p.nom, h('small', {}, p.sousTitre)),
     h('div', { class: 'utilisateur' },
       h('span', {}, `${session.utilisateur.nom} — ${LIBELLES_ROLES[session.utilisateur.role]}`),
       h('button', { class: 'btn btn-annuler', onclick: async () => { await deconnexion(); ecranConnexion(); } }, 'Fermer la session')));
 
-  const nav = h('nav', { class: 'nav' });
+  const sidebar = h('aside', { class: 'sidebar no-print' });
+  const voile = h('div', { class: 'voile no-print' });
+  const menuNav = h('nav', { class: 'menu-nav' });
   const main = h('main');
-  app.append(entete, nav, main);
+  app.append(sidebar, voile, entete, main);
+
+  const basculer = (forcer) => {
+    const ouvert = forcer !== undefined ? forcer : !sidebar.classList.contains('ouvert');
+    sidebar.classList.toggle('ouvert', ouvert);
+    voile.classList.toggle('visible', ouvert);
+  };
+  btnMenu.addEventListener('click', () => basculer());
+  voile.addEventListener('click', () => basculer(false));
+
+  sidebar.append(
+    h('div', { class: 'sidebar-marque' },
+      p.logoData ? h('img', { src: p.logoData, alt: 'Logo' }) : null,
+      h('div', { class: 'sidebar-nom' }, p.nom),
+      h('div', { class: 'sidebar-sous' }, p.sousTitre)),
+    menuNav);
 
   function naviguer(cle) {
     const entree = MENU.find((m) => m.cle === cle) || MENU[0];
     history.replaceState(null, '', '#' + entree.cle);
-    nav.querySelectorAll('a').forEach((a) => a.classList.toggle('actif', a.dataset.cle === entree.cle));
+    sidebar.querySelectorAll('a').forEach((a) => a.classList.toggle('actif', a.dataset.cle === entree.cle));
+    basculer(false);
     main.innerHTML = '';
     const ecran = globales[entree.cle] || ECANS_DOCUMENTS[entree.cle];
     if (!ecran) { main.append(titreBande('Module indisponible')); return; }
@@ -104,11 +124,21 @@ function ecranPrincipal() {
     });
   }
 
+  const groupes = [];
   for (const m of MENU) {
     if (m.adminOnly && !['administrateur'].includes(session.utilisateur.role)) continue;
-    const a = h('a', { href: '#' + m.cle, 'data-cle': m.cle }, m.label);
-    a.addEventListener('click', (e) => { e.preventDefault(); naviguer(m.cle); });
-    nav.append(a);
+    const nom = m.groupe || '';
+    let grp = groupes.find((x) => x.nom === nom);
+    if (!grp) { grp = { nom, items: [] }; groupes.push(grp); }
+    grp.items.push(m);
+  }
+  for (const grp of groupes) {
+    if (grp.nom) menuNav.append(h('div', { class: 'menu-groupe' }, grp.nom));
+    for (const m of grp.items) {
+      const a = h('a', { href: '#' + m.cle, 'data-cle': m.cle }, m.label);
+      a.addEventListener('click', (e) => { e.preventDefault(); naviguer(m.cle); });
+      menuNav.append(a);
+    }
   }
 
   const globales = { dashboard, registre, regles, equipements, incertitude, projets, cil, methode, admin };
