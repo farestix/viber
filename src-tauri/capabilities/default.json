@@ -1,0 +1,9 @@
+{
+  "identifier": "default",
+  "description": "Autorisations de base pour PRECISION INDUSTRY",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:default"
+  ]
+}

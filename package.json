@@ -1,0 +1,19 @@
+{
+  "name": "precision-industry",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "description": "PRECISION INDUSTRY — application laboratoire d'essai et de tarage des soupapes de sûreté",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}
